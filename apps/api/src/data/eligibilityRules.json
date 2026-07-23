@@ -1,0 +1,21 @@
+[
+  { "package_id": "vcb-oto-01",  "dieu_kien": { "thu_nhap_toi_thieu": 12000000, "dti_toi_da": 0.55, "do_tuoi_min": 20, "do_tuoi_max": 65 } },
+  { "package_id": "bidv-oto-01", "dieu_kien": { "thu_nhap_toi_thieu": 12000000, "dti_toi_da": 0.6,  "do_tuoi_min": 20, "do_tuoi_max": 65 } },
+  { "package_id": "tcb-oto-01",  "dieu_kien": { "thu_nhap_toi_thieu": 15000000, "dti_toi_da": 0.6,  "do_tuoi_min": 21, "do_tuoi_max": 60 } },
+  { "package_id": "acb-oto-01",  "dieu_kien": { "thu_nhap_toi_thieu": 13000000, "dti_toi_da": 0.55, "do_tuoi_min": 20, "do_tuoi_max": 65 } },
+
+  { "package_id": "vcb-nha-01",  "dieu_kien": { "thu_nhap_toi_thieu": 20000000, "dti_toi_da": 0.55, "do_tuoi_min": 22, "do_tuoi_max": 65 } },
+  { "package_id": "bidv-nha-01", "dieu_kien": { "thu_nhap_toi_thieu": 20000000, "dti_toi_da": 0.6,  "do_tuoi_min": 22, "do_tuoi_max": 65 } },
+  { "package_id": "vpb-nha-01",  "dieu_kien": { "thu_nhap_toi_thieu": 18000000, "dti_toi_da": 0.6,  "do_tuoi_min": 21, "do_tuoi_max": 60 } },
+  { "package_id": "mb-nha-01",   "dieu_kien": { "thu_nhap_toi_thieu": 18000000, "dti_toi_da": 0.55, "do_tuoi_min": 21, "do_tuoi_max": 60 } },
+
+  { "package_id": "tcb-kd-01",   "dieu_kien": { "thu_nhap_toi_thieu": 25000000, "dti_toi_da": 0.55, "do_tuoi_min": 22, "do_tuoi_max": 65 } },
+  { "package_id": "stb-kd-01",   "dieu_kien": { "thu_nhap_toi_thieu": 22000000, "dti_toi_da": 0.6,  "do_tuoi_min": 22, "do_tuoi_max": 65 } },
+  { "package_id": "acb-kd-01",   "dieu_kien": { "thu_nhap_toi_thieu": 25000000, "dti_toi_da": 0.55, "do_tuoi_min": 22, "do_tuoi_max": 65 } },
+  { "package_id": "tpb-kd-01",   "dieu_kien": { "thu_nhap_toi_thieu": 20000000, "dti_toi_da": 0.6,  "do_tuoi_min": 22, "do_tuoi_max": 60 } },
+
+  { "package_id": "vpb-tc-01",   "dieu_kien": { "thu_nhap_toi_thieu": 8000000,  "dti_toi_da": 0.5,  "do_tuoi_min": 20, "do_tuoi_max": 60 } },
+  { "package_id": "mb-tc-01",    "dieu_kien": { "thu_nhap_toi_thieu": 8000000,  "dti_toi_da": 0.5,  "do_tuoi_min": 20, "do_tuoi_max": 60 } },
+  { "package_id": "tpb-tc-01",   "dieu_kien": { "thu_nhap_toi_thieu": 7000000,  "dti_toi_da": 0.5,  "do_tuoi_min": 20, "do_tuoi_max": 58 } },
+  { "package_id": "stb-tc-01",   "dieu_kien": { "thu_nhap_toi_thieu": 7500000,  "dti_toi_da": 0.5,  "do_tuoi_min": 20, "do_tuoi_max": 60 } }
+]

@@ -1,0 +1,43 @@
+name: Deploy (manual — GHCR publish)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish-images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push API image
+        run: |
+          OWNER_LC="$(echo "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')"
+          IMAGE="ghcr.io/${OWNER_LC}/loan-advisor-api"
+          docker build -t "${IMAGE}:latest" -t "${IMAGE}:${GITHUB_SHA}" ./apps/api
+          docker push "${IMAGE}:latest"
+          docker push "${IMAGE}:${GITHUB_SHA}"
+
+      - name: Build and push Web image
+        run: |
+          OWNER_LC="$(echo "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')"
+          IMAGE="ghcr.io/${OWNER_LC}/loan-advisor-web"
+          docker build -t "${IMAGE}:latest" -t "${IMAGE}:${GITHUB_SHA}" ./apps/web
+          docker push "${IMAGE}:latest"
+          docker push "${IMAGE}:${GITHUB_SHA}"
+
+      - name: Deployment target TODO
+        run: |
+          echo "Images have been published to GHCR."
+          echo "TODO: choose a hosting target and add only the required host-specific deployment steps."
+          echo "TODO: configure runtime secrets such as DASHSCOPE_API_KEY and FRONTEND_ORIGIN in the chosen host."

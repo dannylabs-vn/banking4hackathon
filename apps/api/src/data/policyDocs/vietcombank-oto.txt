@@ -1,0 +1,11 @@
+Vietcombank Auto Loan — Terms & Conditions (excerpt, sample data for demo purposes)
+
+Prepayment penalty: Customers who repay the loan in full within the first 12 months
+are subject to a prepayment penalty of 2% of the outstanding principal. After 12
+months, the penalty reduces to 1%, and after 24 months, no prepayment penalty applies.
+
+Required documents: national ID card, proof of income (payslip or bank statement for
+the last 3 months), vehicle purchase contract, and proof of residence.
+
+Disbursement time: standard disbursement takes 3-5 business days after all required
+documents are verified and approved.
