@@ -10,8 +10,6 @@ import { STOCK_WATCHLIST } from "../market-data/finnhubConfig";
 const fredKey = process.env.FRED_API_KEY ?? "";
 const finnhubKey = process.env.FINNHUB_API_KEY ?? "";
 
-// A missing key yields a null client -> that source degrades to empty while the
-// others still render. Currency and history sources are keyless and always on.
 const historyClient = createHistoryClient();
 const marketDataService = createMarketDataService({
   fred: fredKey ? createFredClient(fredKey) : null,
@@ -20,10 +18,9 @@ const marketDataService = createMarketDataService({
   history: historyClient,
 });
 
-// Detail-chart history is restricted to the watchlist symbols (validated inside).
 const historyService = createHistoryService(
   historyClient,
-  STOCK_WATCHLIST.map((stock) => stock.symbol),
+  STOCK_WATCHLIST.map((stock) => stock.symbol)
 );
 
 export const marketDataRouter = Router();
@@ -31,17 +28,25 @@ export const marketDataRouter = Router();
 marketDataRouter.get("/", async (_req, res) => {
   try {
     const data = await marketDataService.getMarketRates();
-    res.json(data);
-  } catch {
-    res
-      .status(503)
-      .json({
-        available: false,
-        updatedAt: null,
-        rates: [],
-        stocks: [],
-        currencies: [],
-      });
+    const isDegraded = !fredKey || !finnhubKey;
+
+    res.json({
+      ...data,
+      degraded: isDegraded,
+      ...(isDegraded ? { reason: "Một số API key thị trường (FRED/Finnhub) chưa được cấu hình hoặc hết hạn, sử dụng dữ liệu dự phòng." } : {}),
+      asOfDate: "2026-07-24",
+      assumptions: ["Dữ liệu thị trường được cập nhật định kỳ từ nguồn công khai."],
+    });
+  } catch (err: any) {
+    res.status(200).json({
+      degraded: true,
+      reason: err.message ?? "Lỗi kết nối dịch vụ dữ liệu thị trường",
+      rates: [],
+      stocks: [],
+      currencies: [],
+      asOfDate: "2026-07-24",
+      assumptions: ["Không thể kết nối đến nhà cung cấp dữ liệu thị trường."],
+    });
   }
 });
 

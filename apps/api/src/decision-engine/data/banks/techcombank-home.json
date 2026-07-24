@@ -1,0 +1,90 @@
+﻿{
+    "productId":  "techcombank-home-standard",
+    "bankId":  "techcombank",
+    "bankName":  "Techcombank",
+    "purpose":  "HOME",
+    "promoMonths":  12,
+    "promoRateBps":  620,
+    "floatingMarginBps":  390,
+    "promoTiers":  [
+                       {
+                           "promoMonths":  12,
+                           "promoRateBps":  620,
+                           "floatingMarginBps":  390,
+                           "conditions":  [
+                                              "Placeholder: co the kem dieu kien bao hiem/tai khoan luong, can verify"
+                                          ],
+                           "minLoanAmount":  300000000,
+                           "requiresInsurance":  true
+                       }
+                   ],
+    "baseRate":  {
+                     "kind":  "PUBLISHED_BASE_RATE"
+                 },
+    "currentBaseRateBps":  760,
+    "floorRateBps":  900,
+    "rateResetIntervalMonths":  3,
+    "maxTermMonths":  300,
+    "maxLtvBps":  7500,
+    "maxDtiBps":  5500,
+    "minMonthlyIncomeVnd":  18000000,
+    "maxAgeAtMaturity":  65,
+    "minAgeAtApplication":  18,
+    "prepaymentFeeTiers":  [
+                               {
+                                   "fromMonth":  1,
+                                   "toMonth":  24,
+                                   "feeRateBps":  250,
+                                   "base":  "OUTSTANDING_PRINCIPAL"
+                               },
+                               {
+                                   "fromMonth":  25,
+                                   "toMonth":  48,
+                                   "feeRateBps":  150,
+                                   "base":  "OUTSTANDING_PRINCIPAL"
+                               },
+                               {
+                                   "fromMonth":  49,
+                                   "toMonth":  300,
+                                   "feeRateBps":  0,
+                                   "base":  "OUTSTANDING_PRINCIPAL"
+                               }
+                           ],
+    "promoClawback":  {
+                          "applies":  true,
+                          "withinMonths":  24,
+                          "description":  "Placeholder: gia dinh co the hoan uu dai neu tat toan som, can verify."
+                      },
+    "upfrontFees":  {
+                        "appraisalFeeVnd":  2500000,
+                        "notaryFeeBps":  10,
+                        "registrationFeeVnd":  1000000,
+                        "insuranceRateBps":  30,
+                        "insuranceMandatory":  true
+                    },
+    "acceptedIncomeProofs":  [
+                                 "PAYROLL_TRANSFER",
+                                 "BUSINESS_REGISTERED",
+                                 "RENTAL_INCOME",
+                                 "FREELANCE_INVOICE"
+                             ],
+    "incomeRecognitionBps":  {
+                                 "PAYROLL_TRANSFER":  10000,
+                                 "PAYROLL_CASH":  7000,
+                                 "BUSINESS_REGISTERED":  7000,
+                                 "BUSINESS_UNREGISTERED":  5000,
+                                 "RENTAL_INCOME":  7500,
+                                 "FREELANCE_INVOICE":  6000,
+                                 "INVESTMENT_INCOME":  6000
+                             },
+    "creditCardObligationBps":  500,
+    "minEmploymentMonths":  12,
+    "requiresLocalResidency":  true,
+    "provenance":  {
+                       "sourceUrl":  "https://techcombank.com/",
+                       "sourceType":  "MANUAL_ENTRY",
+                       "asOfDate":  "2026-07-24",
+                       "confidence":  "LOW",
+                       "note":  "Gia tri gia dinh/placeholder de demo, can verify tu nguon chinh thuc truoc khi su dung thuc te."
+                   }
+}

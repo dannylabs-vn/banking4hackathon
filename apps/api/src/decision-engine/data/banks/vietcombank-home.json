@@ -1,0 +1,89 @@
+﻿{
+    "productId":  "vietcombank-home-standard",
+    "bankId":  "vietcombank",
+    "bankName":  "Vietcombank",
+    "purpose":  "HOME",
+    "promoMonths":  12,
+    "promoRateBps":  650,
+    "floatingMarginBps":  350,
+    "promoTiers":  [
+                       {
+                           "promoMonths":  12,
+                           "promoRateBps":  650,
+                           "floatingMarginBps":  350,
+                           "conditions":  [
+                                              "Placeholder: can verify tu bieu phi/lai suat vay mua nha cua ngan hang"
+                                          ],
+                           "minLoanAmount":  300000000,
+                           "requiresInsurance":  false
+                       }
+                   ],
+    "baseRate":  {
+                     "kind":  "SAVINGS_12M"
+                 },
+    "currentBaseRateBps":  720,
+    "floorRateBps":  850,
+    "rateResetIntervalMonths":  6,
+    "maxTermMonths":  300,
+    "maxLtvBps":  7000,
+    "maxDtiBps":  5000,
+    "minMonthlyIncomeVnd":  15000000,
+    "maxAgeAtMaturity":  65,
+    "minAgeAtApplication":  18,
+    "prepaymentFeeTiers":  [
+                               {
+                                   "fromMonth":  1,
+                                   "toMonth":  36,
+                                   "feeRateBps":  200,
+                                   "base":  "PREPAID_AMOUNT"
+                               },
+                               {
+                                   "fromMonth":  37,
+                                   "toMonth":  60,
+                                   "feeRateBps":  100,
+                                   "base":  "PREPAID_AMOUNT"
+                               },
+                               {
+                                   "fromMonth":  61,
+                                   "toMonth":  300,
+                                   "feeRateBps":  0,
+                                   "base":  "PREPAID_AMOUNT"
+                               }
+                           ],
+    "promoClawback":  {
+                          "applies":  false,
+                          "description":  "Placeholder: chua verify dieu khoan hoan lai uu dai."
+                      },
+    "upfrontFees":  {
+                        "appraisalFeeVnd":  2000000,
+                        "notaryFeeBps":  10,
+                        "registrationFeeVnd":  1000000,
+                        "insuranceRateBps":  0,
+                        "insuranceMandatory":  false
+                    },
+    "acceptedIncomeProofs":  [
+                                 "PAYROLL_TRANSFER",
+                                 "PAYROLL_CASH",
+                                 "BUSINESS_REGISTERED",
+                                 "RENTAL_INCOME"
+                             ],
+    "incomeRecognitionBps":  {
+                                 "PAYROLL_TRANSFER":  10000,
+                                 "PAYROLL_CASH":  7000,
+                                 "BUSINESS_REGISTERED":  7000,
+                                 "BUSINESS_UNREGISTERED":  5000,
+                                 "RENTAL_INCOME":  7500,
+                                 "FREELANCE_INVOICE":  6000,
+                                 "INVESTMENT_INCOME":  6000
+                             },
+    "creditCardObligationBps":  500,
+    "minEmploymentMonths":  12,
+    "requiresLocalResidency":  true,
+    "provenance":  {
+                       "sourceUrl":  "https://www.vietcombank.com.vn/",
+                       "sourceType":  "MANUAL_ENTRY",
+                       "asOfDate":  "2026-07-24",
+                       "confidence":  "LOW",
+                       "note":  "Gia tri gia dinh/placeholder de demo, can verify tu nguon chinh thuc truoc khi su dung thuc te."
+                   }
+}

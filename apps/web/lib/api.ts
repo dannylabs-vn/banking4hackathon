@@ -253,3 +253,136 @@ export async function askPolicy(question: string) {
   });
   return res.json();
 }
+
+export interface CashflowSimulatePayload {
+  productId?: string;
+  loanAmount: number;
+  termMonths: number;
+  method?: "ANNUITY" | "EQUAL_PRINCIPAL";
+  grace?: {
+    developerSubsidyMonths: number;
+    principalGraceMonths: number;
+  };
+  household: {
+    initialSavingsVnd: number;
+    baseMonthlyIncomeVnd: number;
+    baseMonthlyLivingCostVnd: number;
+    otherMonthlyDebtVnd: number;
+    incomeGrowthBps?: number;
+    inflationBps?: number;
+  };
+}
+
+export interface CashflowSimulateResponse {
+  product?: {
+    productId: string;
+    bankId: string;
+    bankName: string;
+    promoRateBps: number;
+    currentBaseRateBps: number;
+    floatingMarginBps: number;
+    promoMonths: number;
+    rateResetIntervalMonths: number;
+  };
+  survivability: {
+    grid: {
+      rateScenarioId: "LOW" | "BASE" | "HIGH" | "STRESS";
+      shockId: "NONE" | "JOB_LOSS_3M" | "INCOME_DROP_30" | "NEW_CHILD";
+      runwayMonth: number | null;
+      minBufferVnd: number;
+      peakDtiBps: number;
+      survives: boolean;
+      status: "SAFE" | "TIGHT" | "FAIL";
+    }[];
+    score: number;
+    scoreLabel: string;
+    tier: "ROBUST" | "ACCEPTABLE" | "FRAGILE" | "CRITICAL";
+    weakestCell: {
+      rateScenarioId: string;
+      shockId: string;
+      runwayMonth: number | null;
+      minBufferVnd: number;
+      peakDtiBps: number;
+      survives: boolean;
+      status: string;
+    };
+    primaryCliff: {
+      month: number;
+      paymentBefore: number;
+      paymentAfter: number;
+      deltaVnd: number;
+      multiplier: number | null;
+      causesVi: string[];
+      severity: "MINOR" | "MAJOR" | "CLIFF";
+    } | null;
+    warningsVi: string[];
+    improvementsVi: string[];
+  };
+  baseSchedule: {
+    month: number;
+    openingBalance: number;
+    annualRateBps: number;
+    interest: number;
+    principal: number;
+    totalPayment: number;
+    closingBalance: number;
+    isRateResetMonth: boolean;
+  }[];
+  baseCashflow: {
+    month: number;
+    income: number;
+    loanPayment: number;
+    livingCost: number;
+    otherDebt: number;
+    surplus: number;
+    bufferBalance: number;
+    dtiBps: number;
+  }[];
+  scenarioCashflows?: Record<
+    string,
+    {
+      schedule: {
+        month: number;
+        annualRateBps: number;
+        interest: number;
+        principal: number;
+        totalPayment: number;
+        closingBalance: number;
+      }[];
+      cashflow: {
+        month: number;
+        income: number;
+        loanPayment: number;
+        livingCost: number;
+        otherDebt: number;
+        surplus: number;
+        bufferBalance: number;
+        dtiBps: number;
+      }[];
+    }
+  >;
+  cliffs: {
+    month: number;
+    paymentBefore: number;
+    paymentAfter: number;
+    deltaVnd: number;
+    multiplier: number | null;
+    causesVi: string[];
+    severity: string;
+  }[];
+  assumptions: string[];
+  asOfDate: string;
+  disclaimerVi: string;
+}
+
+export async function getCashflowSimulation(
+  payload: CashflowSimulatePayload,
+): Promise<CashflowSimulateResponse> {
+  const res = await fetch(`${API_BASE}/cashflow-simulate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error("Lỗi khi tải dữ liệu mô phỏng dòng tiền");
+  return res.json();
+}

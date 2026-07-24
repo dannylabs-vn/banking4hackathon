@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
@@ -16,6 +17,13 @@ const ibmPlexSans = IBM_Plex_Sans({
 
 function FloatingNavbar() {
   const { t } = useLanguage();
+  const pathname = usePathname();
+
+  const isActive = (path: string) => {
+    if (path === "/") return pathname === "/";
+    return pathname?.startsWith(path) ?? false;
+  };
+
   return (
     <nav className="navbar-floating" aria-label="Primary Navigation">
       <Link href="/" className="brand-pill">
@@ -24,10 +32,21 @@ function FloatingNavbar() {
       </Link>
 
       <div className="nav-links-center">
-        <Link href="/">{t("features")}</Link>
-        <Link href="/browse">{t("browsePackages")}</Link>
-        <Link href="/compare">{t("loanComparison")}</Link>
-        <Link href="/advisor">{t("aiAdvisor")}</Link>
+        <Link href="/" className={isActive("/") ? "active" : ""}>
+          {t("features")}
+        </Link>
+        <Link href="/browse" className={isActive("/browse") ? "active" : ""}>
+          {t("browsePackages")}
+        </Link>
+        <Link href="/compare" className={isActive("/compare") ? "active" : ""}>
+          {t("loanComparison")}
+        </Link>
+        <Link href="/survivability" className={isActive("/survivability") ? "active" : ""}>
+          {t("survivabilityScore")}
+        </Link>
+        <Link href="/advisor" className={isActive("/advisor") ? "active" : ""}>
+          {t("aiAdvisor")}
+        </Link>
       </div>
 
       <div className="nav-actions" style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>

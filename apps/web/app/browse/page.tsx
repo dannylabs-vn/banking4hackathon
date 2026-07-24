@@ -7,47 +7,48 @@ import {
   getMatchScores,
   type LoanPackageFull,
 } from "../../lib/api";
+import { useLanguage } from "../../context/LanguageContext";
 
-const PURPOSE_LABEL: Record<string, string> = {
-  mua_xe: "Car Loan",
-  mua_nha: "Home Loan",
-  kinh_doanh: "Business Loan",
-  tin_chap: "Personal Loan",
+const PURPOSE_LABEL_KEY: Record<string, string> = {
+  mua_xe: "carLoan",
+  mua_nha: "homeLoan",
+  kinh_doanh: "businessLoan",
+  tin_chap: "personalLoan",
 };
 
 const GOALS = [
   {
     id: "mua_nha",
-    title: "Buy a House",
-    desc: "Long-term mortgages with low starting interest rates.",
-    tag: "Home Loan",
+    titleKey: "buyHouse",
+    descKey: "buyHouseDesc",
+    tagKey: "homeLoan",
   },
   {
     id: "mua_xe",
-    title: "Buy a Car",
-    desc: "Up to 80% vehicle value financing with fast approval.",
-    tag: "Car Loan",
+    titleKey: "buyCar",
+    descKey: "buyCarDesc",
+    tagKey: "carLoan",
   },
   {
     id: "tin_chap",
-    title: "Personal Loan",
-    desc: "Unsecured personal credit with zero collateral required.",
-    tag: "Personal Loan",
+    titleKey: "personalLoanTitle",
+    descKey: "personalLoanDesc",
+    tagKey: "personalLoan",
   },
   {
     id: "kinh_doanh",
-    title: "Business Loan",
-    desc: "Working capital loans for enterprise growth.",
-    tag: "Business Loan",
+    titleKey: "businessLoanTitle",
+    descKey: "businessLoanDesc",
+    tagKey: "businessLoan",
   },
 ];
 
 const POLL_INTERVAL_MS = 10000;
 
-function formatVnd(amount: number): string {
+function formatVnd(amount: number, t: (key: string) => string): string {
   if (amount >= 1_000_000_000)
-    return `${(amount / 1_000_000_000).toFixed(1)} Billion`;
-  if (amount >= 1_000_000) return `${(amount / 1_000_000).toFixed(0)} Million`;
+    return `${(amount / 1_000_000_000).toFixed(1)} ${t("moneyBillion")}`;
+  if (amount >= 1_000_000) return `${(amount / 1_000_000).toFixed(0)} ${t("moneyMillion")}`;
   return amount.toLocaleString("en-US");
 }
 
@@ -63,6 +64,7 @@ function calcMonthlyPayment(
 }
 
 export default function Browse() {
+  const { t } = useLanguage();
   const [packages, setPackages] = useState<LoanPackageFull[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -85,6 +87,11 @@ export default function Browse() {
   const [drawerLoanAmount, setDrawerLoanAmount] = useState<number>(300000000);
   const [drawerTerm, setDrawerTerm] = useState<number>(36);
 
+  const getPurposeLabel = (purpose: string) => {
+    const key = PURPOSE_LABEL_KEY[purpose];
+    return key ? t(key) : purpose;
+  };
+
   // AI Match Scores from Decision Engine
   const [matchScores, setMatchScores] = useState<Map<string, number>>(
     new Map(),
@@ -106,9 +113,7 @@ export default function Browse() {
         })
         .catch(() => {
           if (!active) return;
-          setError(
-            "Unable to load loan packages. Please check API connectivity.",
-          );
+          setError(t("browseLoadError"));
           setLoading(false);
         });
     };
@@ -118,7 +123,7 @@ export default function Browse() {
       active = false;
       window.clearInterval(timer);
     };
-  }, []);
+  }, [t]);
 
   // Fetch real AI Match Scores from the Decision Engine
   const fetchMatchScores = useCallback(async () => {
@@ -143,6 +148,19 @@ export default function Browse() {
     return () => window.clearTimeout(timer);
   }, [fetchMatchScores, packages]);
 
+  useEffect(() => {
+    if (!showCompareModal && !activeDrawerPackage) return;
+
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setShowCompareModal(false);
+      setActiveDrawerPackage(null);
+    };
+
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [showCompareModal, activeDrawerPackage]);
+
   // Compute available banks
   const uniqueBanks = useMemo(
     () => Array.from(new Set(packages.map((p) => p.bank))),
@@ -156,7 +174,7 @@ export default function Browse() {
         if (searchQuery.trim()) {
           const q = searchQuery.toLowerCase();
           const matchBank = pkg.bank.toLowerCase().includes(q);
-          const matchPurpose = (PURPOSE_LABEL[pkg.muc_dich] ?? pkg.muc_dich)
+          const matchPurpose = getPurposeLabel(pkg.muc_dich)
             .toLowerCase()
             .includes(q);
           const matchId = pkg.id.toLowerCase().includes(q);
@@ -191,6 +209,7 @@ export default function Browse() {
     quickChip,
     sortOption,
     matchScores,
+    t,
   ]);
 
   function toggleCompare(id: string) {
@@ -222,7 +241,7 @@ export default function Browse() {
         style={{ padding: "1.5rem 1.5rem", background: "#ffffff" }}
       >
         <div style={{ maxWidth: "780px" }}>
-          <span className="badge-lime-pill">AI Loan Marketplace</span>
+          <span className="badge-lime-pill">{t("browseHeroBadge")}</span>
           <h1
             style={{
               fontSize: "1.9rem",
@@ -232,7 +251,7 @@ export default function Browse() {
               letterSpacing: "-0.03em",
             }}
           >
-            Find the perfect loan package for your financial goals.
+            {t("browseHeroTitle")}
           </h1>
           <p
             style={{
@@ -242,10 +261,7 @@ export default function Browse() {
               marginBottom: "1rem",
             }}
           >
-            Don&apos;t know which bank to choose? Simply describe your loan
-            amount, purpose, or preferences. Our AI engine evaluates
-            deterministic interest rates, approval limits, and policy compliance
-            instantly.
+            {t("browseHeroDesc")}
           </p>
 
           {/* Large Intent Search Bar */}
@@ -266,7 +282,7 @@ export default function Browse() {
                 flex: 1,
                 boxShadow: "0 4px 14px rgba(0,0,0,0.04)",
               }}
-              placeholder="Search by bank (Vietcombank, BIDV...), purpose, interest rate, or loan type..."
+              placeholder={t("browseSearchPlaceholder")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -283,14 +299,14 @@ export default function Browse() {
                 }}
                 onClick={() => setSearchQuery("")}
               >
-                Clear
+                {t("clear")}
               </button>
             )}
             <button
               className="btn-pill-black"
               style={{ padding: "0.85rem 1.6rem" }}
             >
-              Search Loans
+              {t("searchLoans")}
             </button>
           </div>
 
@@ -311,16 +327,16 @@ export default function Browse() {
                 marginRight: "0.25rem",
               }}
             >
-              Quick Filters:
+              {t("quickFilters")}
             </span>
             {[
-              { id: "all", label: "All Packages" },
-              { id: "mua_nha", label: "Home Loans" },
-              { id: "mua_xe", label: "Car Loans" },
-              { id: "tin_chap", label: "Personal Loans" },
-              { id: "kinh_doanh", label: "Business Loans" },
-              { id: "lowest_interest", label: "Lowest Interest" },
-              { id: "fast_approval", label: "Fast Approval" },
+              { id: "all", labelKey: "allPackagesFull" },
+              { id: "mua_nha", labelKey: "homeLoans" },
+              { id: "mua_xe", labelKey: "carLoans" },
+              { id: "tin_chap", labelKey: "personalLoans" },
+              { id: "kinh_doanh", labelKey: "businessLoans" },
+              { id: "lowest_interest", labelKey: "lowestInterest" },
+              { id: "fast_approval", labelKey: "fastApproval" },
             ].map((chip) => {
               const active =
                 chip.id === "lowest_interest" || chip.id === "fast_approval"
@@ -342,7 +358,7 @@ export default function Browse() {
                   className={active ? "btn-pill-lime" : "btn-pill-white"}
                   style={{ padding: "0.4rem 0.9rem", fontSize: "0.82rem" }}
                 >
-                  {chip.label}
+                  {t(chip.labelKey)}
                 </button>
               );
             })}
@@ -360,10 +376,10 @@ export default function Browse() {
               marginBottom: "0.25rem",
             }}
           >
-            Browse by Financial Goal
+            {t("browseByGoal")}
           </h2>
           <p style={{ fontSize: "0.9rem", color: "#64748b", margin: 0 }}>
-            Select your target life goal to view pre-calculated bank rates.
+            {t("browseByGoalDesc")}
           </p>
         </div>
         <div
@@ -393,7 +409,7 @@ export default function Browse() {
                   className={isSelected ? "badge-lime-pill" : "badge-gray-pill"}
                   style={{ marginBottom: "0.6rem" }}
                 >
-                  {goal.tag}
+                  {t(goal.tagKey)}
                 </span>
                 <h3
                   style={{
@@ -402,7 +418,7 @@ export default function Browse() {
                     marginBottom: "0.35rem",
                   }}
                 >
-                  {goal.title}
+                  {t(goal.titleKey)}
                 </h3>
                 <p
                   style={{
@@ -412,7 +428,7 @@ export default function Browse() {
                     lineHeight: 1.5,
                   }}
                 >
-                  {goal.desc}
+                  {t(goal.descKey)}
                 </p>
               </div>
             );
@@ -441,7 +457,7 @@ export default function Browse() {
         >
           <div>
             <span className="badge-lime-pill" style={{ color: "#111111" }}>
-              AI Smart Analysis Active
+              {t("aiSmartAnalysisActive")}
             </span>
             <h2
               style={{
@@ -452,11 +468,11 @@ export default function Browse() {
                 color: "white",
               }}
             >
-              Top AI Recommended Bank Offers
+              {t("topAiRecommendedOffers")}
             </h2>
           </div>
           <span style={{ fontSize: "0.85rem", color: "#94a3b8" }}>
-            Matched based on DTI limit ≤60% & declining balance interest
+            {t("matchedBasedOnDti")}
           </span>
         </div>
         <div
@@ -499,7 +515,7 @@ export default function Browse() {
                     className="badge-lime-pill"
                     style={{ color: "#111111" }}
                   >
-                    #{idx + 1} • {score}% Match
+                    #{idx + 1} • {score}% {t("match")}
                   </span>
                 </div>
                 <div
@@ -509,9 +525,9 @@ export default function Browse() {
                     marginBottom: "0.8rem",
                   }}
                 >
-                  Starting from{" "}
+                  {t("startingFrom")}{" "}
                   <strong style={{ color: "#c5f82a", fontSize: "1.1rem" }}>
-                    {pkg.lai_suat_tu}% / year
+                    {pkg.lai_suat_tu}% {t("perYear")}
                   </strong>
                 </div>
                 <div
@@ -522,9 +538,9 @@ export default function Browse() {
                     lineHeight: 1.5,
                   }}
                 >
-                  Optimal option for{" "}
-                  {PURPOSE_LABEL[pkg.muc_dich] ?? pkg.muc_dich} with limit up to{" "}
-                  {formatVnd(pkg.han_muc)} VND.
+                  {t("optimalOptionFor")}{" "}
+                  {getPurposeLabel(pkg.muc_dich)} {t("withLimitUpTo")}{" "}
+                  {formatVnd(pkg.han_muc, t)} VND.
                 </div>
                 <button
                   className="btn-pill-lime"
@@ -535,7 +551,7 @@ export default function Browse() {
                   }}
                   onClick={() => setActiveDrawerPackage(pkg)}
                 >
-                  View AI Breakdown
+                  {t("viewAiBreakdown")}
                 </button>
               </div>
             );
@@ -566,7 +582,7 @@ export default function Browse() {
             }}
           >
             <h3 style={{ fontSize: "1.1rem", fontWeight: 750, margin: 0 }}>
-              Filters
+              {t("filters")}
             </h3>
             <button
               onClick={resetFilters}
@@ -580,7 +596,7 @@ export default function Browse() {
                 textDecoration: "underline",
               }}
             >
-              Reset All
+              {t("resetAll")}
             </button>
           </div>
 
@@ -596,7 +612,7 @@ export default function Browse() {
                 letterSpacing: "0.04em",
               }}
             >
-              Commercial Bank
+              {t("commercialBank")}
             </label>
             <select
               className="select-pill"
@@ -604,7 +620,7 @@ export default function Browse() {
               onChange={(e) => setSelectedBank(e.target.value)}
               style={{ width: "100%", padding: "0.55rem 0.8rem" }}
             >
-              <option value="all">All Banks ({uniqueBanks.length})</option>
+              <option value="all">{t("allBanks")} ({uniqueBanks.length})</option>
               {uniqueBanks.map((bank) => (
                 <option key={bank} value={bank}>
                   {bank}
@@ -625,7 +641,7 @@ export default function Browse() {
                 letterSpacing: "0.04em",
               }}
             >
-              Loan Purpose
+              {t("loanPurpose")}
             </label>
             <select
               className="select-pill"
@@ -633,10 +649,10 @@ export default function Browse() {
               onChange={(e) => setPurposeFilter(e.target.value)}
               style={{ width: "100%", padding: "0.55rem 0.8rem" }}
             >
-              <option value="all">All Loan Purposes</option>
-              {Object.entries(PURPOSE_LABEL).map(([val, lbl]) => (
+              <option value="all">{t("allLoanPurposes")}</option>
+              {Object.keys(PURPOSE_LABEL_KEY).map((val) => (
                 <option key={val} value={val}>
-                  {lbl}
+                  {getPurposeLabel(val)}
                 </option>
               ))}
             </select>
@@ -659,7 +675,7 @@ export default function Browse() {
                   letterSpacing: "0.04em",
                 }}
               >
-                Max Interest Rate
+                {t("maxInterestRate")}
               </label>
               <span
                 style={{
@@ -699,7 +715,7 @@ export default function Browse() {
                 fontWeight: 500,
               }}
             >
-              <input type="checkbox" defaultChecked /> Online Application
+              <input type="checkbox" defaultChecked /> {t("onlineApplication")}
             </label>
             <label
               style={{
@@ -711,7 +727,7 @@ export default function Browse() {
                 fontWeight: 500,
               }}
             >
-              <input type="checkbox" defaultChecked /> Declining Balance Calc
+              <input type="checkbox" defaultChecked /> {t("decliningBalanceCalc")}
             </label>
             <label
               style={{
@@ -723,7 +739,7 @@ export default function Browse() {
                 fontWeight: 500,
               }}
             >
-              <input type="checkbox" /> No CIC Bad Debt Record
+              <input type="checkbox" /> {t("noCicBadDebtRecord")}
             </label>
           </div>
         </aside>
@@ -742,11 +758,11 @@ export default function Browse() {
             }}
           >
             <div style={{ fontSize: "0.95rem", color: "#64748b" }}>
-              Showing{" "}
+              {t("showing")}{" "}
               <strong style={{ color: "#0f172a" }}>
                 {filteredPackages.length}
               </strong>{" "}
-              available loan packages
+              {t("availableLoanPackages")}
             </div>
             <div
               style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}
@@ -758,7 +774,7 @@ export default function Browse() {
                   color: "#64748b",
                 }}
               >
-                Sort by:
+                {t("sortBy")}:
               </span>
               <select
                 className="select-pill"
@@ -766,10 +782,10 @@ export default function Browse() {
                 onChange={(e) => setSortOption(e.target.value)}
                 style={{ padding: "0.45rem 1rem", fontSize: "0.85rem" }}
               >
-                <option value="ai_recommended">AI Match Score (Highest)</option>
-                <option value="lowest_rate">Lowest Interest Rate</option>
-                <option value="max_limit">Maximum Credit Limit</option>
-                <option value="bank_name">Bank Name (A-Z)</option>
+                <option value="ai_recommended">{t("aiMatchScoreHighest")}</option>
+                <option value="lowest_rate">{t("lowestInterestRate")}</option>
+                <option value="max_limit">{t("maximumCreditLimit")}</option>
+                <option value="bank_name">{t("bankNameAz")}</option>
               </select>
             </div>
           </div>
@@ -824,7 +840,7 @@ export default function Browse() {
                   marginBottom: "0.5rem",
                 }}
               >
-                No loan packages match your filters
+                {t("noLoanPackagesMatch")}
               </h3>
               <p
                 style={{
@@ -833,10 +849,10 @@ export default function Browse() {
                   marginBottom: "1.25rem",
                 }}
               >
-                Try relaxing your search query or interest rate criteria.
+                {t("tryRelaxingFilters")}
               </p>
               <button className="btn-pill-black" onClick={resetFilters}>
-                Reset All Filters
+                {t("resetAllFilters")}
               </button>
             </div>
           )}
@@ -902,7 +918,7 @@ export default function Browse() {
                         </span>
                       )}
                       <span className="loan-card__badge">
-                        {PURPOSE_LABEL[pkg.muc_dich] ?? pkg.muc_dich}
+                        {getPurposeLabel(pkg.muc_dich)}
                       </span>
                     </div>
 
@@ -929,7 +945,7 @@ export default function Browse() {
                         </h3>
                         {matchScore > 0 && (
                           <span className="match-pill">
-                            {matchScore}% Match
+                            {matchScore}% {t("match")}
                           </span>
                         )}
                       </div>
@@ -958,7 +974,7 @@ export default function Browse() {
                               fontWeight: 600,
                             }}
                           >
-                            Interest Rate
+                            {t("interestRate")}
                           </span>
                           <span
                             style={{
@@ -975,7 +991,7 @@ export default function Browse() {
                                 color: "#64748b",
                               }}
                             >
-                              / year
+                              {t("perYear")}
                             </span>
                           </span>
                         </div>
@@ -994,7 +1010,7 @@ export default function Browse() {
                               fontWeight: 600,
                             }}
                           >
-                            Est. Monthly Payment
+                            {t("estMonthlyPayment")}
                           </span>
                           <span
                             style={{
@@ -1020,18 +1036,18 @@ export default function Browse() {
                       >
                         <div>
                           <span style={{ color: "#64748b", display: "block" }}>
-                            Max Credit Limit
+                            {t("maxCreditLimit")}
                           </span>
                           <strong style={{ color: "#0f172a" }}>
-                            {formatVnd(pkg.han_muc)} VND
+                            {formatVnd(pkg.han_muc, t)} VND
                           </strong>
                         </div>
                         <div>
                           <span style={{ color: "#64748b", display: "block" }}>
-                            Term Range
+                            {t("termRange")}
                           </span>
                           <strong style={{ color: "#0f172a" }}>
-                            {pkg.thoi_han_min} - {pkg.thoi_han_max} mos
+                            {pkg.thoi_han_min} - {pkg.thoi_han_max} {t("mos")}
                           </strong>
                         </div>
                       </div>
@@ -1048,7 +1064,7 @@ export default function Browse() {
                             gap: "0.3rem",
                           }}
                         >
-                          <span>Location:</span>
+                          <span>{t("location")}:</span>
                           <span
                             style={{
                               overflow: "hidden",
@@ -1071,16 +1087,16 @@ export default function Browse() {
                         }}
                       >
                         {pkg.fast_approval && (
-                          <span className="feature-tag">✓ Fast Approval</span>
+                          <span className="feature-tag">✓ {t("fastApproval")}</span>
                         )}
                         {pkg.online_application && (
-                          <span className="feature-tag">✓ Online App</span>
+                          <span className="feature-tag">✓ {t("onlineApp")}</span>
                         )}
                         {pkg.ekyc && (
                           <span className="feature-tag">✓ eKYC</span>
                         )}
                         {pkg.no_cic_required && (
-                          <span className="feature-tag">✓ No CIC</span>
+                          <span className="feature-tag">✓ {t("noCic")}</span>
                         )}
                       </div>
 
@@ -1104,7 +1120,7 @@ export default function Browse() {
                           }}
                           onClick={() => setActiveDrawerPackage(pkg)}
                         >
-                          View Details
+                          {t("viewDetails")}
                         </button>
                         <button
                           className={
@@ -1117,8 +1133,21 @@ export default function Browse() {
                           }}
                           onClick={() => toggleCompare(pkg.id)}
                         >
-                          {isCompared ? "Added" : "+ Compare"}
+                          {isCompared ? t("added") : `+ ${t("compareBtn")}`}
                         </button>
+                        <Link
+                          href={`/survivability?package=${encodeURIComponent(pkg.id)}`}
+                          className="btn-pill-lime"
+                          style={{
+                            gridColumn: "span 2",
+                            justifyContent: "center",
+                            fontSize: "0.82rem",
+                            padding: "0.5rem",
+                            marginTop: "0.2rem",
+                          }}
+                        >
+                          {t("simulateCashflowSafety")} →
+                        </Link>
                       </div>
                     </div>
                   </div>
@@ -1150,10 +1179,10 @@ export default function Browse() {
         >
           <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
             <span className="badge-lime-pill" style={{ color: "#111111" }}>
-              {compareIds.length} Selected
+              {compareIds.length} {t("selected")}
             </span>
             <span style={{ fontSize: "0.9rem", fontWeight: 600 }}>
-              Compare Selected Loan Packages
+              {t("compareSelectedLoanPackages")}
             </span>
           </div>
           <div style={{ display: "flex", gap: "0.6rem" }}>
@@ -1162,14 +1191,14 @@ export default function Browse() {
               style={{ padding: "0.5rem 1.2rem", fontSize: "0.85rem" }}
               onClick={() => setShowCompareModal(true)}
             >
-              Compare Now
+              {t("compareNow")}
             </button>
             <button
               className="btn-pill-dark"
               style={{ padding: "0.5rem 1rem", fontSize: "0.85rem" }}
               onClick={() => setCompareIds([])}
             >
-              Clear
+              {t("clear")}
             </button>
           </div>
         </div>
@@ -1178,6 +1207,7 @@ export default function Browse() {
       {/* 6. COMPARISON MODAL */}
       {showCompareModal && (
         <div
+          onClick={() => setShowCompareModal(false)}
           style={{
             position: "fixed",
             inset: 0,
@@ -1190,6 +1220,7 @@ export default function Browse() {
           }}
         >
           <div
+            onClick={(e) => e.stopPropagation()}
             style={{
               background: "white",
               width: "min(900px, 100%)",
@@ -1208,7 +1239,7 @@ export default function Browse() {
               }}
             >
               <div>
-                <span className="badge-lime-pill">Comparison Matrix</span>
+                <span className="badge-lime-pill">{t("comparisonMatrix")}</span>
                 <h2
                   style={{
                     fontSize: "1.6rem",
@@ -1217,14 +1248,14 @@ export default function Browse() {
                     margin: 0,
                   }}
                 >
-                  Comparing {comparedPackages.length} Loan Packages
+                  {t("comparing")} {comparedPackages.length} {t("loanPackages")}
                 </h2>
               </div>
               <button
                 className="btn-pill-dark"
                 onClick={() => setShowCompareModal(false)}
               >
-                Close
+                {t("close")}
               </button>
             </div>
             <div
@@ -1268,7 +1299,7 @@ export default function Browse() {
                       marginTop: "0.4rem",
                     }}
                   >
-                    {pkg.lai_suat_tu}% / year
+                    {pkg.lai_suat_tu}% {t("perYear")}
                   </h3>
                   <div
                     style={{
@@ -1277,7 +1308,7 @@ export default function Browse() {
                       marginBottom: "1rem",
                     }}
                   >
-                    Limit: {formatVnd(pkg.han_muc)} VND
+                    {t("limit")}: {formatVnd(pkg.han_muc, t)} VND
                   </div>
                   <div
                     style={{
@@ -1287,15 +1318,15 @@ export default function Browse() {
                     }}
                   >
                     <div>
-                      <strong>Term:</strong> {pkg.thoi_han_min} -{" "}
-                      {pkg.thoi_han_max} mos
+                      <strong>{t("term")}:</strong> {pkg.thoi_han_min} -{" "}
+                      {pkg.thoi_han_max} {t("mos")}
                     </div>
                     <div>
-                      <strong>Purpose:</strong>{" "}
-                      {PURPOSE_LABEL[pkg.muc_dich] ?? pkg.muc_dich}
+                      <strong>{t("purpose")}:</strong>{" "}
+                      {getPurposeLabel(pkg.muc_dich)}
                     </div>
                     <div>
-                      <strong>Est Payment:</strong>{" "}
+                      <strong>{t("estPayment")}:</strong>{" "}
                       {calcMonthlyPayment(
                         pkg.lai_suat_tu,
                         300000000,
@@ -1304,7 +1335,7 @@ export default function Browse() {
                       VND
                     </div>
                     <div>
-                      <strong>Match:</strong> {matchScores.get(pkg.id) ?? "—"}%
+                      <strong>{t("match")}:</strong> {matchScores.get(pkg.id) ?? "—"}%
                     </div>
                   </div>
                 </div>
@@ -1316,7 +1347,7 @@ export default function Browse() {
                 className="btn-pill-black"
                 onClick={() => setShowCompareModal(false)}
               >
-                Open Advanced MCDA Compare Dashboard →
+                {t("openAdvancedCompare")} →
               </Link>
             </div>
           </div>
@@ -1326,6 +1357,7 @@ export default function Browse() {
       {/* 7. SLIDE-OVER DETAIL DRAWER */}
       {activeDrawerPackage && (
         <div
+          onClick={() => setActiveDrawerPackage(null)}
           style={{
             position: "fixed",
             inset: 0,
@@ -1337,6 +1369,7 @@ export default function Browse() {
           }}
         >
           <div
+            onClick={(e) => e.stopPropagation()}
             style={{
               width: "min(500px, 100%)",
               height: "100%",
@@ -1358,13 +1391,13 @@ export default function Browse() {
                   marginBottom: "1.5rem",
                 }}
               >
-                <span className="badge-lime-pill">Package Specification</span>
+                <span className="badge-lime-pill">{t("packageSpecification")}</span>
                 <button
                   className="btn-pill-dark"
                   onClick={() => setActiveDrawerPackage(null)}
                   style={{ padding: "0.4rem 0.9rem" }}
                 >
-                  ✕ Close
+                  ✕ {t("close")}
                 </button>
               </div>
 
@@ -1400,9 +1433,8 @@ export default function Browse() {
                     {activeDrawerPackage.bank}
                   </h2>
                   <div style={{ color: "#64748b", fontSize: "0.95rem" }}>
-                    {PURPOSE_LABEL[activeDrawerPackage.muc_dich] ??
-                      activeDrawerPackage.muc_dich}{" "}
-                    · {matchScores.get(activeDrawerPackage.id) ?? "—"}% AI Match
+                    {getPurposeLabel(activeDrawerPackage.muc_dich)}{" "}
+                    · {matchScores.get(activeDrawerPackage.id) ?? "—"}% {t("aiMatch")}
                   </div>
                 </div>
               </div>
@@ -1432,7 +1464,7 @@ export default function Browse() {
                         display: "block",
                       }}
                     >
-                      Min Interest Rate
+                      {t("minInterestRate")}
                     </span>
                     <strong
                       style={{
@@ -1441,7 +1473,7 @@ export default function Browse() {
                         color: "#0f172a",
                       }}
                     >
-                      {activeDrawerPackage.lai_suat_tu}% / yr
+                      {activeDrawerPackage.lai_suat_tu}% {t("perYr")}
                     </strong>
                   </div>
                   <div>
@@ -1452,7 +1484,7 @@ export default function Browse() {
                         display: "block",
                       }}
                     >
-                      Max Borrow Limit
+                      {t("maxBorrowLimit")}
                     </span>
                     <strong
                       style={{
@@ -1461,7 +1493,7 @@ export default function Browse() {
                         color: "#0f172a",
                       }}
                     >
-                      {formatVnd(activeDrawerPackage.han_muc)} VND
+                      {formatVnd(activeDrawerPackage.han_muc, t)} VND
                     </strong>
                   </div>
                 </div>
@@ -1476,7 +1508,7 @@ export default function Browse() {
                     marginBottom: "0.8rem",
                   }}
                 >
-                  Interactive Payment Calculator
+                  {t("interactivePaymentCalculator")}
                 </h3>
                 <div style={{ marginBottom: "0.8rem" }}>
                   <label
@@ -1488,7 +1520,7 @@ export default function Browse() {
                       marginBottom: "0.25rem",
                     }}
                   >
-                    Desired Amount: {drawerLoanAmount.toLocaleString("en-US")}{" "}
+                    {t("desiredAmount")}: {drawerLoanAmount.toLocaleString("en-US")}{" "}
                     VND
                   </label>
                   <input
@@ -1513,7 +1545,7 @@ export default function Browse() {
                       marginBottom: "0.25rem",
                     }}
                   >
-                    Loan Term: {drawerTerm} Months
+                    {t("loanTerm")}: {drawerTerm} {t("months")}
                   </label>
                   <input
                     type="range"
@@ -1534,7 +1566,7 @@ export default function Browse() {
                   }}
                 >
                   <span style={{ fontSize: "0.8rem", color: "#64748b" }}>
-                    Estimated First Month Payment:
+                    {t("estimatedFirstMonthPayment")}:
                   </span>
                   <div
                     style={{
@@ -1563,7 +1595,7 @@ export default function Browse() {
                   }}
                 >
                   <strong style={{ color: "#0f172a" }}>
-                    Nearest Branch:
+                    {t("nearestBranch")}:
                   </strong>{" "}
                   {activeDrawerPackage.chi_nhanh_gan_nhat}
                 </div>
@@ -1578,7 +1610,7 @@ export default function Browse() {
                     marginBottom: "0.6rem",
                   }}
                 >
-                  Eligibility & Document Checklist
+                  {t("eligibilityDocumentChecklist")}
                 </h3>
                 <ul
                   style={{
@@ -1589,12 +1621,10 @@ export default function Browse() {
                     lineHeight: 1.7,
                   }}
                 >
-                  <li>
-                    Vietnamese Citizen aged 18 - 65 with valid National ID card
-                  </li>
-                  <li>Stable monthly income &gt; 8,000,000 VND</li>
-                  <li>No CIC Bad Debt record across credit institutions</li>
-                  <li>Proof of income (Bank statement / Labor Contract)</li>
+                  <li>{t("eligibilityCitizen")}</li>
+                  <li>{t("eligibilityIncome")}</li>
+                  <li>{t("eligibilityNoCic")}</li>
+                  <li>{t("eligibilityProof")}</li>
                 </ul>
               </div>
             </div>
@@ -1609,22 +1639,22 @@ export default function Browse() {
               }}
             >
               <Link
-                href="/advisor"
-                className="btn-pill-black"
+                href={`/survivability?package=${encodeURIComponent(activeDrawerPackage.id)}`}
+                className="btn-pill-lime"
                 style={{ justifyContent: "center" }}
                 onClick={() => setActiveDrawerPackage(null)}
               >
-                Apply via AI Advisor
+                {t("simulateCashflowSafety")} →
               </Link>
               <button
-                className="btn-pill-lime"
+                className="btn-pill-white"
                 style={{ justifyContent: "center" }}
                 onClick={() => {
                   toggleCompare(activeDrawerPackage.id);
                   setActiveDrawerPackage(null);
                 }}
               >
-                + Compare Package
+                + {t("comparePackage")}
               </button>
             </div>
           </div>

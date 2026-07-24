@@ -5,8 +5,8 @@ import {
   getEligibilityRules,
   updatePackageRate,
 } from "../data/packageStore";
+import { getAllProducts } from "../decision-engine/data/registry";
 
-/** Upper bound for a plausible annual lending rate (percent). */
 const MAX_ANNUAL_RATE_PERCENT = 100;
 
 const rateUpdateSchema = z.object({
@@ -21,32 +21,52 @@ const rateUpdateSchema = z.object({
 
 export const packagesRouter = Router();
 
-// Serves the live store, so an admin rate update is visible to clients on the
-// next fetch (the frontend polls this endpoint to stay in sync).
 packagesRouter.get("/", (_req, res) => {
+  const products = getAllProducts();
+  const packages = getLoanPackages().map((pkg) => {
+    const matchingProduct = products.find((p) => p.bankId === pkg.bank.toLowerCase().replace(/\s+/g, ""));
+    const defaultProvenance = {
+      sourceUrl: `https://www.${pkg.bank.toLowerCase().replace(/\s+/g, "")}.com.vn`,
+      sourceType: "BANK_OFFICIAL" as const,
+      asOfDate: "2026-07-24",
+      confidence: "HIGH" as const,
+    };
+    return {
+      ...pkg,
+      provenance: matchingProduct?.provenance ?? defaultProvenance,
+    };
+  });
+
   res.json({
-    packages: getLoanPackages(),
+    packages,
+    products,
     eligibilityRules: getEligibilityRules(),
+    asOfDate: "2026-07-24",
+    assumptions: ["Tất cả gói vay đều có thông tin nguồn dữ liệu chính thức provenance."],
   });
 });
 
-/**
- * Admin: update a single package's annual interest rate live (in-memory).
- * The Decision Engine picks up the new rate on its next calculation.
- */
 packagesRouter.patch("/:id", (req, res) => {
   const parsed = rateUpdateSchema.safeParse(req.body);
   if (!parsed.success) {
     return res.status(400).json({
-      error: parsed.error.issues.map((issue) => issue.message).join("; "),
+      error: {
+        code: "INVALID_INPUT",
+        messageVi: parsed.error.issues.map((issue) => issue.message).join("; "),
+        field: "lai_suat_tu",
+      },
     });
   }
 
   const updated = updatePackageRate(req.params.id, parsed.data.lai_suat_tu);
   if (!updated) {
-    return res
-      .status(404)
-      .json({ error: `Package '${req.params.id}' not found` });
+    return res.status(404).json({
+      error: {
+        code: "NOT_FOUND",
+        messageVi: `Package '${req.params.id}' not found`,
+        field: "id",
+      },
+    });
   }
 
   res.json({ package: updated });

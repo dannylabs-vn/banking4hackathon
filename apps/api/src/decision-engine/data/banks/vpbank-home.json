@@ -1,0 +1,92 @@
+﻿{
+    "productId":  "vpbank-home-standard",
+    "bankId":  "vpbank",
+    "bankName":  "VPBank",
+    "purpose":  "HOME",
+    "promoMonths":  6,
+    "promoRateBps":  590,
+    "floatingMarginBps":  420,
+    "promoTiers":  [
+                       {
+                           "promoMonths":  6,
+                           "promoRateBps":  590,
+                           "floatingMarginBps":  420,
+                           "conditions":  [
+                                              "Placeholder: uu dai ngan han de demo payment shock, can verify"
+                                          ],
+                           "minLoanAmount":  200000000,
+                           "requiresInsurance":  true
+                       }
+                   ],
+    "baseRate":  {
+                     "kind":  "SAVINGS_12M"
+                 },
+    "currentBaseRateBps":  780,
+    "floorRateBps":  950,
+    "rateResetIntervalMonths":  6,
+    "maxTermMonths":  300,
+    "maxLtvBps":  7000,
+    "maxDtiBps":  6000,
+    "minMonthlyIncomeVnd":  12000000,
+    "maxAgeAtMaturity":  70,
+    "minAgeAtApplication":  18,
+    "prepaymentFeeTiers":  [
+                               {
+                                   "fromMonth":  1,
+                                   "toMonth":  36,
+                                   "feeRateBps":  300,
+                                   "base":  "ORIGINAL_DISBURSED"
+                               },
+                               {
+                                   "fromMonth":  37,
+                                   "toMonth":  60,
+                                   "feeRateBps":  150,
+                                   "base":  "ORIGINAL_DISBURSED"
+                               },
+                               {
+                                   "fromMonth":  61,
+                                   "toMonth":  300,
+                                   "feeRateBps":  0,
+                                   "base":  "ORIGINAL_DISBURSED"
+                               }
+                           ],
+    "promoClawback":  {
+                          "applies":  true,
+                          "withinMonths":  18,
+                          "description":  "Placeholder: gia dinh co clawback uu dai, can verify."
+                      },
+    "upfrontFees":  {
+                        "appraisalFeeVnd":  1800000,
+                        "notaryFeeBps":  10,
+                        "registrationFeeVnd":  1000000,
+                        "insuranceRateBps":  35,
+                        "insuranceMandatory":  true
+                    },
+    "acceptedIncomeProofs":  [
+                                 "PAYROLL_TRANSFER",
+                                 "PAYROLL_CASH",
+                                 "BUSINESS_REGISTERED",
+                                 "BUSINESS_UNREGISTERED",
+                                 "RENTAL_INCOME",
+                                 "FREELANCE_INVOICE"
+                             ],
+    "incomeRecognitionBps":  {
+                                 "PAYROLL_TRANSFER":  10000,
+                                 "PAYROLL_CASH":  7000,
+                                 "BUSINESS_REGISTERED":  7000,
+                                 "BUSINESS_UNREGISTERED":  5000,
+                                 "RENTAL_INCOME":  7500,
+                                 "FREELANCE_INVOICE":  6000,
+                                 "INVESTMENT_INCOME":  6000
+                             },
+    "creditCardObligationBps":  500,
+    "minEmploymentMonths":  6,
+    "requiresLocalResidency":  false,
+    "provenance":  {
+                       "sourceUrl":  "https://www.vpbank.com.vn/",
+                       "sourceType":  "MANUAL_ENTRY",
+                       "asOfDate":  "2026-07-24",
+                       "confidence":  "LOW",
+                       "note":  "Gia tri gia dinh/placeholder de demo, can verify tu nguon chinh thuc truoc khi su dung thuc te."
+                   }
+}

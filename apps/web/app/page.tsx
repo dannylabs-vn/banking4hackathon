@@ -44,19 +44,28 @@ const PACKAGES_POLL_INTERVAL_MS = 10000;
 const TYPING_SPEED_MS = 45;
 const DELETING_SPEED_MS = 25;
 const PAUSE_DURATION_MS = 2500;
+const TARGET_TYPING_DURATION_MS = 2800;
 
 export default function Landing() {
   const { t } = useLanguage();
   const heroText = t("heroTitle");
+  const typingSpeedMs = Math.max(
+    TYPING_SPEED_MS,
+    Math.round(TARGET_TYPING_DURATION_MS / Math.max(heroText.length, 1)),
+  );
   const [typedCount, setTypedCount] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
+  useEffect(() => {
+    setTypedCount(0);
+    setIsDeleting(false);
+  }, [heroText]);
 
   // Repetitive looping typing & untyping animation for hero title
   useEffect(() => {
     let timer: number;
 
     if (!isDeleting && typedCount < heroText.length) {
-      timer = window.setTimeout(() => setTypedCount((c) => c + 1), TYPING_SPEED_MS);
+      timer = window.setTimeout(() => setTypedCount((c) => c + 1), typingSpeedMs);
     } else if (!isDeleting && typedCount === heroText.length) {
       timer = window.setTimeout(() => setIsDeleting(true), PAUSE_DURATION_MS);
     } else if (isDeleting && typedCount > 0) {
@@ -66,7 +75,7 @@ export default function Landing() {
     }
 
     return () => window.clearTimeout(timer);
-  }, [typedCount, isDeleting, heroText]);
+  }, [typedCount, isDeleting, heroText, typingSpeedMs]);
 
   const [soTien, setSoTien] = useState<number>(300000000);
   const [thuNhap, setThuNhap] = useState<number>(20000000);
@@ -172,17 +181,27 @@ export default function Landing() {
         <h1 className="hero-title">
           {(() => {
             const visibleText = heroText.slice(0, typedCount);
-            const words = visibleText.split(" ");
-            return words.map((word, wIdx) => (
-              <span key={wIdx} style={{ whiteSpace: "nowrap" }}>
-                {word.split("").map((char, cIdx) => (
-                  <span key={cIdx} className="typed-char">{char}</span>
-                ))}
-                {wIdx < words.length - 1 && <span className="typed-char">{"\u00A0"}</span>}
-              </span>
-            ));
+            const lines = visibleText.split("\n");
+
+            return lines.map((line, lineIdx) => {
+              const words = line.split(" ");
+              const isActiveLine = lineIdx === lines.length - 1;
+
+              return (
+                <span key={lineIdx} className="hero-title-line">
+                  {words.map((word, wIdx) => (
+                    <span key={wIdx} style={{ whiteSpace: "nowrap" }}>
+                      {word.split("").map((char, cIdx) => (
+                        <span key={cIdx} className="typed-char">{char}</span>
+                      ))}
+                      {wIdx < words.length - 1 && <span className="typed-char">{"\u00A0"}</span>}
+                    </span>
+                  ))}
+                  {isActiveLine && <span className="typing-cursor">|</span>}
+                </span>
+              );
+            });
           })()}
-          <span className="typing-cursor">|</span>
         </h1>
         <p className="hero-sub">
           {t("heroSubtitle")}
