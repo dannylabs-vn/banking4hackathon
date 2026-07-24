@@ -1048,7 +1048,7 @@ export default function Browse() {
                             gap: "0.3rem",
                           }}
                         >
-                          <span>📍</span>
+                          <span>Location:</span>
                           <span
                             style={{
                               overflow: "hidden",
@@ -1563,7 +1563,7 @@ export default function Browse() {
                   }}
                 >
                   <strong style={{ color: "#0f172a" }}>
-                    📍 Nearest Branch:
+                    Nearest Branch:
                   </strong>{" "}
                   {activeDrawerPackage.chi_nhanh_gan_nhat}
                 </div>

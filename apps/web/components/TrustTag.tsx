@@ -16,18 +16,18 @@ export function TrustTag({ type, details, sourceBank, value }: TrustTagProps) {
   const { t } = useLanguage();
   const [showPopover, setShowPopover] = useState(false);
 
-  let iconSymbol = '🟢';
+  let iconSymbol = '•';
   let badgeClass = 'badge-verified';
   let title = t('verifiedCalculation');
   let defaultMsg = details || t('verifiedDesc');
 
   if (type === 'cited') {
-    iconSymbol = '🔵';
+    iconSymbol = '•';
     badgeClass = 'badge-cited';
     title = t('citedPolicy');
     defaultMsg = details || `${sourceBank || 'Bank'} ${t('citedDesc')}`;
   } else if (type === 'unverified') {
-    iconSymbol = '🟡';
+    iconSymbol = '•';
     badgeClass = 'badge-unverified';
     title = t('unverifiedGuidance');
     defaultMsg = details || t('unverifiedDesc');

@@ -1,4 +1,4 @@
-#  AI Loan Decision System — Smart Financial Advisor & Deterministic Engine
+# AI Loan Decision System — Smart Financial Advisor & Deterministic Engine
 
 > **Dự án thuộc Alibaba Cloud & Qoder Hackathon (FSI Track — Financial Services Industry)**
 > 
@@ -6,50 +6,50 @@
 
 ---
 
-##  1. Giới thiệu Sản phẩm (Product Overview)
+## 1. Giới thiệu Sản phẩm (Product Overview)
 
 Trong lĩnh vực Tài chính - Ngân hàng (FSI), sự chính xác của số liệu tính toán lãi suất, hạn mức và khả năng trả nợ là yếu tố sinh tử. **AI Loan Decision System** được thiết kế theo triết lý **"Hybrid Dual-Core"**:
 
 1. **LLM Interaction Layer**: Đóng vai trò là chuyên viên tư vấn tài chính thân thiện, hiểu ngôn ngữ tự nhiên Tiếng Việt, tự động bóc tách nhu cầu (Intent Extraction), giải thích kết quả và trả lời thắc mắc về chính sách vay (RAG).
 2. **Deterministic Decision Engine**: Đóng vai trò là lõi tính toán tài chính độc lập. **100% không phụ thuộc LLM**, đảm bảo mọi công thức tính toán DTI, lịch trả nợ (Gốc đều / Dư nợ giảm dần), điểm xếp hạng ngân hàng (MCDA) đều đạt độ chính xác tuyệt đối.
 
-###  Tính năng Nổi bật (Key Features)
+### Tính năng Nổi bật (Key Features)
 
-- ** Live AI Financial Advisor (`/chat`)**: Trò chuyện tự nhiên bằng Tiếng Việt. AI tự bóc tách nhu cầu vay (mua nhà, mua xe, tiêu dùng), thu nhập và hạn nợ; tự động hỏi dồn (Adaptive Follow-up) nếu thiếu thông tin.
-- ** Deterministic Calculator (`/calculate`)**: Tính toán thời gian thực các chỉ số tài chính:
+- **Live AI Financial Advisor (`/chat`)**: Trò chuyện tự nhiên bằng Tiếng Việt. AI tự bóc tách nhu cầu vay (mua nhà, mua xe, tiêu dùng), thu nhập và hạn nợ; tự động hỏi dồn (Adaptive Follow-up) nếu thiếu thông tin.
+- **Deterministic Calculator (`/calculate`)**: Tính toán thời gian thực các chỉ số tài chính:
   - Tỷ lệ DTI (Debt-to-Income Ratio).
   - Số tiền trả tháng đầu & lịch trả nợ chi tiết (Dư nợ giảm dần / Gốc cố định).
   - Đánh giá mức độ rủi ro hồ sơ (Low / Medium / High DTI).
-- ** Multi-Criteria Decision Analysis (MCDA Ranking)**: Xếp hạng và chấm điểm gợi ý các gói vay từ các ngân hàng lớn (Vietcombank, Techcombank, VPBank, MBBank, BIDV, Agribank, ACB...) dựa theo ưu tiên của người dùng (lãi suất thấp, hạn mức cao, thời hạn dài, phí phạt ít).
-- ** Policy Query RAG Engine (`/policy-query`)**: Tra cứu điều khoản, phí phạt trả trước hạn, hồ sơ chứng minh thu nhập trực tiếp từ bộ tài liệu chính sách của các ngân hàng.
-- ** Real-Time Market Data (`/market-rates`)**: Tích hợp dữ liệu kinh tế vĩ mô & tỷ giá thời gian thực từ FRED và Finnhub (USD/VND, Lãi suất FED, Trái phiếu chính phủ).
+- **Multi-Criteria Decision Analysis (MCDA Ranking)**: Xếp hạng và chấm điểm gợi ý các gói vay từ các ngân hàng lớn (Vietcombank, Techcombank, VPBank, MBBank, BIDV, Agribank, ACB...) dựa theo ưu tiên của người dùng (lãi suất thấp, hạn mức cao, thời hạn dài, phí phạt ít).
+- **Policy Query RAG Engine (`/policy-query`)**: Tra cứu điều khoản, phí phạt trả trước hạn, hồ sơ chứng minh thu nhập trực tiếp từ bộ tài liệu chính sách của các ngân hàng.
+- **Real-Time Market Data (`/market-rates`)**: Tích hợp dữ liệu kinh tế vĩ mô & tỷ giá thời gian thực từ FRED và Finnhub (USD/VND, Lãi suất FED, Trái phiếu chính phủ).
 
 ---
 
-##  2. Kiến trúc Hệ thống (System Architecture)
+## 2. Kiến trúc Hệ thống (System Architecture)
 
-###  Sơ đồ Kiến trúc Tổng quan (High-Level Architecture)
+### Sơ đồ Kiến trúc Tổng quan (High-Level Architecture)
 
 ```mermaid
 graph TD
-    User([ Khách hàng / Frontend App]) <--> |HTTP / SSE Stream| WebApp[ Next.js 14 Web App]
-    WebApp <--> |REST API / JSON| APIServer[ Express TypeScript API]
+    User([Khách hàng / Frontend App]) <--> |HTTP / SSE Stream| WebApp[Next.js 14 Web App]
+    WebApp <--> |REST API / JSON| APIServer[Express TypeScript API]
 
     subgraph "Core API Microservice (apps/api)"
-        APIServer --> ChatRoute[/chat Router]
-        APIServer --> CalcRoute[/calculate Router]
-        APIServer --> PackRoute[/packages Router]
-        APIServer --> MarketRoute[/market-rates Router]
+        APIServer --> ChatRoute["/chat"]
+        APIServer --> CalcRoute["/calculate"]
+        APIServer --> PackRoute["/packages"]
+        APIServer --> MarketRoute["/market-rates"]
 
         subgraph "AI & RAG Subsystem"
-            ChatRoute --> LLMProvider{LLM Provider Interface}
-            LLMProvider -->|Option 1| DashScope[Alibaba Cloud DashScope / Qwen]
+            ChatRoute --> LLMProvider{LLM Provider}
+            LLMProvider -->|Option 1| DashScope[Alibaba Cloud DashScope]
             LLMProvider -->|Option 2| Gemini[Google Gemini API]
-            ChatRoute --> RAG[Policy Vector Search & Context Retrieval]
+            ChatRoute --> RAG[Policy RAG]
         end
 
         subgraph "Deterministic Calculation Subsystem"
-            ChatRoute --> DecEngine[ Decision Engine]
+            ChatRoute --> DecEngine[Decision Engine]
             CalcRoute --> DecEngine
             DecEngine --> ScoreLog[MCDA Ranking & DTI Calculation]
         end
@@ -61,7 +61,7 @@ graph TD
     end
 ```
 
-###  Nguyên lý Hoạt động của Lõi Dual-Core
+### Nguyên lý Hoạt động của Lõi Dual-Core
 
 | Thành phần | Vai trò | Công nghệ | Đảm bảo tính chính xác |
 | :--- | :--- | :--- | :--- |
@@ -71,7 +71,7 @@ graph TD
 
 ---
 
-##  3. Cấu trúc Dự án (Repository Structure)
+## 3. Cấu trúc Dự án (Repository Structure)
 
 Monorepo được quản lý sạch sẽ theo kiến trúc Apps / Packages:
 
@@ -101,13 +101,13 @@ Alibaba-Hackathon/
 
 ---
 
-##  4. Hướng dẫn Chạy ứng dụng (Quickstart Guide)
+## 4. Hướng dẫn Chạy ứng dụng (Quickstart Guide)
 
-###  Yêu cầu môi trường
+### Yêu cầu môi trường
 - **Node.js**: `>= v18.0.0`
 - **npm**: `>= 9.0.0`
 
-###  1. Khởi động Backend API (`apps/api`)
+### 1. Khởi động Backend API (`apps/api`)
 
 ```bash
 cd apps/api
@@ -136,7 +136,7 @@ Chạy Unit Tests độc lập cho Decision Engine:
 npm test        # 55/55 unit tests pass hoàn toàn không cần mạng hay API Key
 ```
 
-###  2. Khởi động Frontend Web (`apps/web`)
+### 2. Khởi động Frontend Web (`apps/web`)
 
 ```bash
 cd apps/web
@@ -146,7 +146,7 @@ npm run dev     # Giao diện web chạy tại http://localhost:3000
 
 ---
 
-##  5. Kiểm chứng Độ tin cậy (Proof of Determinism)
+## 5. Kiểm chứng Độ tin cậy (Proof of Determinism)
 
 Điểm cốt lõi giúp hệ thống đáp ứng các tiêu chuẩn khắt khe của ngành Tài chính - Ngân hàng:
 
@@ -155,7 +155,7 @@ npm run dev     # Giao diện web chạy tại http://localhost:3000
 
 ---
 
-##  Đóng góp cho Hackathon
+## Đóng góp cho Hackathon
 
 Dự án được xây dựng với mục tiêu định hình tiêu chuẩn mới cho ứng dụng **AI trong ngành FSI**:
 - **Tin cậy**: Số liệu chính xác đến từng đồng.
