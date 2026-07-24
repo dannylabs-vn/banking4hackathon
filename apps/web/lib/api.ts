@@ -131,16 +131,6 @@ export async function getMatchScores(
   return map;
 }
 
-/** Admin: update a bank package's annual interest rate live (in-memory on the server). */
-export async function updateBankRate(id: string, laiSuatTu: number) {
-  const res = await fetch(`${API_BASE}/packages/${encodeURIComponent(id)}`, {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ lai_suat_tu: laiSuatTu }),
-  });
-  return res.json();
-}
-
 /** Display-only macro interest rates (FRED). Never used in loan calculations. */
 export async function getMarketRates(): Promise<MarketRatesResponse> {
   const res = await fetch(`${API_BASE}/market-rates`);
