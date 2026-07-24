@@ -65,7 +65,7 @@ export const cashflowSimulateResponseSchema = z.object({
     })
   ),
   baseCashflow: z.array(z.any()),
-  scenarioCashflows: z.record(z.any()),
+  scenarioCashflows: z.record(z.string(), z.any()),
   cliffs: z.array(z.any()),
   assumptions: z.array(z.string()).min(1),
   asOfDate: z.string(),
