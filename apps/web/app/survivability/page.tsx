@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   getCashflowSimulation,
@@ -135,7 +135,7 @@ function getScenarioVerdictNote(cell: any, language: string): string {
     : `FAIL (M${cell.runwayMonth || ""}): Negative cashflow surplus completely depletes emergency savings at Month ${cell.runwayMonth || ""} or DTI exceeds 75% limit. Consider extending loan term or boosting down payment.`;
 }
 
-export default function SurvivabilityPage() {
+function SurvivabilityPageContent() {
   const { t, language } = useLanguage();
   const searchParams = useSearchParams();
   const initialPackageFromUrl = searchParams.get("package");
@@ -895,5 +895,13 @@ Provide 3 concise, safe financial recommendations.`;
         </>
       )}
     </main>
+  );
+}
+
+export default function SurvivabilityPage() {
+  return (
+    <Suspense fallback={<div style={{ padding: "2rem", textAlign: "center" }}>Loading...</div>}>
+      <SurvivabilityPageContent />
+    </Suspense>
   );
 }
