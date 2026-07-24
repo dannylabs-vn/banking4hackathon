@@ -5,6 +5,7 @@ import { simulateHousehold, type HouseholdInput } from "./household";
 import { computeSurvivability } from "./survivability";
 import { SHOCK_DEFINITIONS } from "./shocks";
 import { getAllProducts } from "../data/registry";
+import type { InstallmentRow } from "../core/amortization";
 const PRODUCTS = getAllProducts();
 
 /** Helper tạo dòng lịch trả nợ giả lập cho test cashflow */

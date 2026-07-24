@@ -1,6 +1,12 @@
 import type { InstallmentRow } from "../core/amortization";
-import type { RatePeriod } from "../floating/rate-schedule";
 import type { GraceConfig } from "./types";
+
+interface GraceRatePeriod {
+  fromMonth: number;
+  toMonth: number;
+  annualRateBps: number;
+  kind?: "PROMO" | "FLOATING";
+}
 
 function monthlyRate(annualRateBps: number): number {
   return annualRateBps / 10_000 / 12;
@@ -14,7 +20,7 @@ function calcEmi(balance: number, annualRateBps: number, nRemaining: number): nu
   return Math.round(emi);
 }
 
-function periodForMonth(rateSchedule: RatePeriod[], month: number): RatePeriod {
+function periodForMonth(rateSchedule: GraceRatePeriod[], month: number): GraceRatePeriod {
   const period = rateSchedule.find((item) => month >= item.fromMonth && month <= item.toMonth);
   if (!period) throw new Error(`Không tìm thấy khung lãi suất cho tháng ${month}`);
   return period;
@@ -26,7 +32,7 @@ function periodForMonth(rateSchedule: RatePeriod[], month: number): RatePeriod {
 export function buildScheduleWithGrace(input: {
   loanAmount: number;
   termMonths: number;
-  rateSchedule: RatePeriod[];
+  rateSchedule: GraceRatePeriod[];
   grace: GraceConfig;
   method: "ANNUITY" | "EQUAL_PRINCIPAL";
 }): InstallmentRow[] {

@@ -1,5 +1,11 @@
 import type { Bps } from "../data/schema";
-import type { RatePeriod } from "../floating/rate-schedule";
+
+interface AmortizationRatePeriod {
+  fromMonth: number;
+  toMonth: number;
+  annualRateBps: Bps;
+  kind?: "PROMO" | "FLOATING";
+}
 
 export interface InstallmentRow {
   month: number;
@@ -25,13 +31,13 @@ function calcEmi(balance: number, annualRateBps: Bps, nRemaining: number): numbe
   return (balance * i) / (1 - Math.pow(1 + i, -nRemaining));
 }
 
-function periodForMonth(rateSchedule: RatePeriod[], month: number): RatePeriod {
+function periodForMonth(rateSchedule: AmortizationRatePeriod[], month: number): AmortizationRatePeriod {
   const period = rateSchedule.find((item) => month >= item.fromMonth && month <= item.toMonth);
   if (!period) throw new Error(`No rate period covers month ${month}`);
   return period;
 }
 
-function validateInput(loanAmount: number, termMonths: number, rateSchedule: RatePeriod[]): void {
+function validateInput(loanAmount: number, termMonths: number, rateSchedule: AmortizationRatePeriod[]): void {
   if (!Number.isInteger(loanAmount) || loanAmount <= 0) {
     throw new Error("loanAmount must be a positive integer VND amount");
   }
@@ -69,7 +75,7 @@ function validateInput(loanAmount: number, termMonths: number, rateSchedule: Rat
 export function amortize(input: {
   loanAmount: number;
   termMonths: number;
-  rateSchedule: RatePeriod[];
+  rateSchedule: AmortizationRatePeriod[];
   method: AmortizationMethod;
 }): InstallmentRow[] {
   const { loanAmount, termMonths, rateSchedule, method } = input;
